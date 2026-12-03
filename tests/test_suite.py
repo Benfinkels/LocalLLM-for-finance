@@ -15,7 +15,7 @@ from when_not_to_llm.datasets import (
     load_all_cases,
 )
 from when_not_to_llm.finops import compute_call_cost_usd, sanitize_telemetry
-from when_not_to_llm.runner import estimate_dry_run, summarize_results
+from when_not_to_llm.runner import estimate_dry_run, parse_args, run_benchmark, summarize_results
 from when_not_to_llm.tiers import (
     TierResult,
     analyze_bank_statement_exact,
@@ -270,3 +270,19 @@ def test_bank_statement_verifier_penalizes_drift_and_hybrid_routes_cleanly() -> 
     hybrid_res = run_hybrid(case, mock_slm, mock_cloud)
     assert hybrid_res.routed_to == "hybrid->gemma4_e2b+python"
     assert score_case("bank_statement", hybrid_res.raw_output, case.ground_truth)["score"] == 1.0
+
+
+def test_cli_accepts_bank_statement_task(tmp_path: Path) -> None:
+    dry_args = parse_args(["--tasks", "bank_statement", "--tiers", "deterministic", "--dry-run"])
+    assert dry_args.tasks == ["bank_statement"]
+    est = run_benchmark(dry_args)
+    assert est["deterministic"]["calls"] == 5
+
+    out_file = tmp_path / "bank_statement_results.json"
+    run_args = parse_args(
+        ["--tasks", "bank_statement", "--tiers", "deterministic", "--skip-warmup", "--output", str(out_file)]
+    )
+    payload = run_benchmark(run_args)
+    assert out_file.exists()
+    assert payload["summary"]["deterministic"]["cases"] == 5
+    assert "bank_statement" in payload["summary"]["deterministic"]["task_accuracy"]
