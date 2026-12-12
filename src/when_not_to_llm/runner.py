@@ -418,7 +418,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--tasks",
         nargs="+",
         default=None,
-        choices=["log_triage", "finance_reconcile", "note_to_json", "doc_contradictions", "context_cliff"],
+        choices=[
+            "log_triage",
+            "finance_reconcile",
+            "note_to_json",
+            "doc_contradictions",
+            "context_cliff",
+            "bank_statement",
+        ],
     )
     ap.add_argument("--output", default="results/benchmark_results.json")
     ap.add_argument(
