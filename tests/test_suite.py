@@ -152,11 +152,11 @@ def test_finops_cost_and_sanitizer() -> None:
     c = compute_call_cost_usd("gemini_flash", input_tokens=100_000, output_tokens=20_000, latency_ms=1000.0)
     assert abs(c["api_usd"] - (0.05 + 0.06)) < 1e-6
 
-    dirty = {"host": "192.168.86.42", "ts": "100.112.182.12", "fqdn": "sheldon.tail123.ts.net"}
+    dirty = {"host": "192.168.1.42", "ts": "100.64.0.12", "fqdn": "node.tail00000.ts.net"}
     clean = sanitize_telemetry(dirty)
     blob = json.dumps(clean)
     assert "192.168." not in blob
-    assert "100.112." not in blob
+    assert "100.64." not in blob
     assert ".ts.net" not in blob
 
 
